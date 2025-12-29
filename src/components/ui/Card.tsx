@@ -1,10 +1,10 @@
 'use client'
 
 import { HTMLAttributes, forwardRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion, HTMLMotionProps } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onDrag' | 'onDragStart' | 'onDragEnd' | 'onAnimationStart' | 'onAnimationEnd'> {
   hover?: boolean
   cursorFollow?: boolean
   disableAnimation?: boolean
@@ -30,6 +30,9 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       )
     }
 
+    // Extract animation-related props that conflict with Framer Motion
+    const { onDrag, onDragStart, onDragEnd, onAnimationStart, onAnimationEnd, ...restProps } = props as any
+
     return (
       <motion.div
         ref={ref}
@@ -39,7 +42,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
         transition={{ duration: 0.5, ease: 'easeOut' }}
         whileHover={hover ? { y: -5 } : {}}
         className={cardClassName}
-        {...props}
+        {...(restProps as HTMLMotionProps<'div'>)}
       >
         {children}
       </motion.div>

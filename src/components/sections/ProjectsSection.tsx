@@ -1,13 +1,39 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import Section from '@/components/ui/Section'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
-import { getFeaturedProjects } from '@/lib/supabase/projects'
+import { Project } from '@/types'
 
-export default async function ProjectsSection() {
-  const featuredProjects = await getFeaturedProjects()
+export default function ProjectsSection() {
+  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch('/api/projects')
+        const data = await response.json()
+        if (response.ok) {
+          const projects = (data.projects || []).filter((p: Project) => p.featured).slice(0, 3)
+          setFeaturedProjects(projects)
+        }
+      } catch (error) {
+        console.error('Error fetching projects:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProjects()
+  }, [])
+
+  if (loading) {
+    return null
+  }
 
   if (featuredProjects.length === 0) {
     return null
