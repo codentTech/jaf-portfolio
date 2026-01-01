@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { EditorState, convertToRaw, ContentState } from 'draft-js';
 import draftToHtml from 'draftjs-to-html';
-import htmlToDraft from 'html-to-draftjs';
 
 const Editor = dynamic(
   () => import('react-draft-wysiwyg').then((mod) => mod.Editor),
@@ -14,8 +13,11 @@ const Editor = dynamic(
   }
 );
 
+// Dynamically import htmlToDraft only on client side
+let htmlToDraft: any = null;
 if (typeof window !== 'undefined') {
   require('react-draft-wysiwyg/dist/react-draft-wysiwyg.css');
+  htmlToDraft = require('html-to-draftjs').default;
 }
 
 interface RichTextEditorProps {
@@ -34,18 +36,28 @@ export default function RichTextEditor({
   const [editorState, setEditorState] = useState(EditorState.createEmpty());
 
   useEffect(() => {
-    if (value) {
-      const contentBlock = htmlToDraft(value);
-      if (contentBlock) {
-        const contentState = ContentState.createFromBlockArray(contentBlock.contentBlocks);
-        const newEditorState = EditorState.createWithContent(contentState);
-        setEditorState(newEditorState);
-      }
+    if (typeof window !== 'undefined' && value) {
+      import('html-to-draftjs').then((htmlToDraftModule) => {
+        const htmlToDraft = htmlToDraftModule.default;
+        try {
+          const contentBlock = htmlToDraft(value);
+          if (contentBlock && contentBlock.contentBlocks) {
+            const contentState = ContentState.createFromBlockArray(contentBlock.contentBlocks);
+            const newEditorState = EditorState.createWithContent(contentState);
+            setEditorState(newEditorState);
+          }
+        } catch (error) {
+          console.error('Error parsing HTML content:', error);
+          setEditorState(EditorState.createEmpty());
+        }
+      }).catch(() => {
+        setEditorState(EditorState.createEmpty());
+      });
     } else {
       setEditorState(EditorState.createEmpty());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [value]);
 
   const onEditorStateChange = (newEditorState: EditorState) => {
     setEditorState(newEditorState);
