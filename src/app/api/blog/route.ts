@@ -39,7 +39,8 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = createApiClient();
-    const slug = body.slug || generateSlug(title);
+    // Auto-generate slug from title on server side
+    const slug = generateSlug(title);
 
     // Check if slug already exists
     const { data: existing } = await supabase
@@ -49,10 +50,46 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (existing) {
-      return NextResponse.json(
-        { error: "A post with this slug already exists" },
-        { status: 400 }
-      );
+      // If slug exists, append a number
+      let counter = 1;
+      let newSlug = `${slug}-${counter}`;
+      while (true) {
+        const { data: checkExisting } = await supabase
+          .from("blog_posts")
+          .select("id")
+          .eq("slug", newSlug)
+          .single();
+        
+        if (!checkExisting) break;
+        counter++;
+        newSlug = `${slug}-${counter}`;
+      }
+      const finalSlug = newSlug;
+      
+      const readingTime = calculateReadingTime(content);
+      
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .insert({
+          title,
+          slug: finalSlug,
+          excerpt,
+          content,
+          image: image || null,
+          author: author || "Jaffer Ali",
+          published_at: publishedAt || new Date().toISOString(),
+          reading_time: readingTime,
+          tags: tags || [],
+          featured: featured || false,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+
+      return NextResponse.json({ post: data }, { status: 201 });
     }
 
     const readingTime = calculateReadingTime(content);

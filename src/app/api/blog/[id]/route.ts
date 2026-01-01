@@ -39,7 +39,7 @@ export async function PUT(
 ) {
   try {
     const body = await request.json();
-    const { title, excerpt, content, image, author, publishedAt, tags, featured, slug } = body;
+    const { title, excerpt, content, image, author, publishedAt, tags, featured } = body;
 
     if (!title || !excerpt || !content) {
       return NextResponse.json(
@@ -50,6 +50,49 @@ export async function PUT(
 
     const supabase = createApiClient();
     const readingTime = calculateReadingTime(content);
+
+    // Get current post to check if title changed
+    const { data: currentPost } = await supabase
+      .from("blog_posts")
+      .select("title, slug")
+      .eq("id", params.id)
+      .single();
+
+    // Auto-generate slug from title on server side
+    let postSlug = generateSlug(title);
+    
+    // Only update slug if title changed
+    if (currentPost && currentPost.title !== title) {
+      // Check if slug already exists for another post
+      const { data: existing } = await supabase
+        .from("blog_posts")
+        .select("id")
+        .eq("slug", postSlug)
+        .neq("id", params.id)
+        .single();
+
+      if (existing) {
+        // If slug exists, append a number
+        let counter = 1;
+        let newSlug = `${postSlug}-${counter}`;
+        while (true) {
+          const { data: checkExisting } = await supabase
+            .from("blog_posts")
+            .select("id")
+            .eq("slug", newSlug)
+            .neq("id", params.id)
+            .single();
+          
+          if (!checkExisting) break;
+          counter++;
+          newSlug = `${postSlug}-${counter}`;
+        }
+        postSlug = newSlug;
+      }
+    } else {
+      // Keep existing slug if title didn't change
+      postSlug = currentPost?.slug || generateSlug(title);
+    }
 
     const updateData: any = {
       title,
@@ -63,23 +106,9 @@ export async function PUT(
       featured: featured || false,
     };
 
-    // Only update slug if provided and different
-    if (slug) {
-      // Check if new slug conflicts with another post
-      const { data: existing } = await supabase
-        .from("blog_posts")
-        .select("id")
-        .eq("slug", slug)
-        .neq("id", params.id)
-        .single();
-
-      if (existing) {
-        return NextResponse.json(
-          { error: "A post with this slug already exists" },
-          { status: 400 }
-        );
-      }
-      updateData.slug = slug;
+    // Only update slug if title changed
+    if (currentPost && currentPost.title !== title) {
+      updateData.slug = postSlug;
     }
 
     const { data, error } = await supabase

@@ -1,82 +1,52 @@
-'use client'
+'use client';
 
-import { motion } from 'framer-motion'
-import Section from '@/components/ui/Section'
-import Card from '@/components/ui/Card'
-import { stats } from '@/data/about'
+import Section from '@/components/ui/Section';
+import Card from '@/components/ui/Card';
+import { stats } from '@/data/about';
 
 export default function AboutSection() {
   return (
     <Section
-      title="About Me"
-      subtitle="Passionate Full-Stack Developer with expertise in modern web technologies"
-      className="bg-white dark:bg-slate-950"
+      title="About"
+      subtitle="Full-Stack Developer with expertise in modern web technologies"
     >
       <div className="max-w-5xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-8 sm:gap-12 mb-10 sm:mb-12">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4 sm:space-y-6"
-          >
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 mb-8 lg:mb-10">
+          <div className="space-y-4">
+            <p className="text-sm sm:text-base lg:text-lg xl:text-xl 2xl:text-2xl text-[#a0a0d0] leading-relaxed">
               I&apos;m a Full-Stack Developer with over {stats.yearsExperience} years of experience building
-              modern web applications. I specialize in Next.js, React, and TypeScript, creating
-              scalable solutions that deliver exceptional user experiences.
+              modern web applications. I specialize in Next.js, React, and TypeScript.
             </p>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm sm:text-base lg:text-lg xl:text-xl 2xl:text-2xl text-[#a0a0d0] leading-relaxed">
               My approach combines clean code architecture with performance optimization, ensuring
-              that every project I work on is not only beautiful but also fast and maintainable.
+              that every project is fast and maintainable.
             </p>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="relative"
-          >
-            <div className="relative rounded-xl overflow-hidden shadow-xl">
-              <img
-                src="https://images.pexels.com/photos/1181244/pexels-photo-1181244.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop"
-                alt="Jaffer Ali"
-                className="w-full h-auto"
-                loading="eager"
-                decoding="async"
-              />
-              {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-sky-500/20 via-transparent to-transparent" />
+            <div className="flex flex-wrap gap-2 pt-2">
+              {['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL'].map((tech) => (
+                <span
+                  key={tech}
+                  className="px-3 py-1.5 rounded-md bg-[#1a1a3e] border border-[#2a2a5e] text-xs sm:text-sm lg:text-base xl:text-lg text-[#a0a0d0] hover:text-purple-400 hover:border-purple-500/50 transition-colors"
+                >
+                  {tech}
+                </span>
+              ))}
             </div>
-            {/* Decorative element */}
-            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-sky-500/20 to-cyan-500/20 rounded-xl blur-2xl -z-10" />
-          </motion.div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-          {[
-            { label: 'Years Experience', value: `${stats.yearsExperience}+` },
-            { label: 'Projects Completed', value: `${stats.projectsCompleted}+` },
-            { label: 'Clients Served', value: `${stats.clientsServed}+` },
-            { label: 'Awards Won', value: `${stats.awardsWon}+` },
-          ].map(({ label, value }, index) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-            >
-              <Card className="text-center p-4 sm:p-6">
-                <div className="text-3xl sm:text-4xl font-bold gradient-text mb-2">{value}</div>
-                <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold">{label}</div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:gap-4">
+            {[
+              { label: 'Experience', value: `${stats.yearsExperience}+ years` },
+              { label: 'Projects', value: `${stats.projectsCompleted}+` },
+              { label: 'Clients', value: `${stats.clientsServed}+` },
+              { label: 'Awards', value: `${stats.awardsWon}+` },
+            ].map(({ label, value }) => (
+              <Card key={label} className="p-4 lg:p-5 text-center">
+                <div className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl font-bold gradient-text mb-1 lg:mb-2">{value}</div>
+                <div className="text-xs sm:text-sm lg:text-base xl:text-lg text-[#a0a0d0]">{label}</div>
               </Card>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </Section>
-  )
+  );
 }

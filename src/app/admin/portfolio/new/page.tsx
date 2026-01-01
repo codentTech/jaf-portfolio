@@ -1,5 +1,7 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, Plus, X } from 'lucide-react'
@@ -7,7 +9,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import { generateSlug } from '@/lib/utils'
+import RichTextEditor from '@/components/ui/RichTextEditor'
 import toast from 'react-hot-toast'
 
 export default function NewProjectPage() {
@@ -18,7 +20,6 @@ export default function NewProjectPage() {
 
   const [formData, setFormData] = useState({
     title: '',
-    slug: '',
     description: '',
     longDescription: '',
     image: '',
@@ -39,15 +40,6 @@ export default function NewProjectPage() {
   useEffect(() => {
     checkAuth()
   }, [])
-
-  useEffect(() => {
-    if (formData.title && !formData.slug) {
-      setFormData(prev => ({
-        ...prev,
-        slug: generateSlug(prev.title)
-      }))
-    }
-  }, [formData.title])
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -126,7 +118,7 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-teal-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pt-24 pb-16">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-cyan-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pt-24 pb-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
         <Link
           href="/admin/portfolio"
@@ -136,8 +128,8 @@ export default function NewProjectPage() {
           Back to Portfolio
         </Link>
 
-        <Card className="p-8" disableAnimation>
-          <h1 className="text-3xl font-bold mb-6 bg-gradient-to-r from-sky-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
+        <Card className="p-8">
+          <h1 className="text-3xl font-bold mb-6 bg-gradient-to-r from-sky-600 via-cyan-500 to-cyan-500 bg-clip-text text-transparent">
             Create New Project
           </h1>
 
@@ -161,22 +153,6 @@ export default function NewProjectPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Slug *
-                </label>
-                <input
-                  type="text"
-                  value={formData.slug}
-                  onChange={(e) => setFormData(prev => ({ ...prev, slug: generateSlug(e.target.value) }))}
-                  required
-                  className="w-full px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  URL: /portfolio/{formData.slug || 'your-slug'}
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Short Description *
                 </label>
                 <textarea
@@ -190,14 +166,12 @@ export default function NewProjectPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Long Description *
+                  Long Description * (Rich Text)
                 </label>
-                <textarea
+                <RichTextEditor
                   value={formData.longDescription}
-                  onChange={(e) => setFormData(prev => ({ ...prev, longDescription: e.target.value }))}
-                  required
-                  rows={4}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  onChange={(value) => setFormData(prev => ({ ...prev, longDescription: value }))}
+                  placeholder="Enter detailed project description..."
                 />
               </div>
             </div>
@@ -332,40 +306,34 @@ export default function NewProjectPage() {
               
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Problem *
+                  Problem * (Rich Text)
                 </label>
-                <textarea
+                <RichTextEditor
                   value={formData.problem}
-                  onChange={(e) => setFormData(prev => ({ ...prev, problem: e.target.value }))}
-                  required
-                  rows={3}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  onChange={(value) => setFormData(prev => ({ ...prev, problem: value }))}
+                  placeholder="Describe the problem..."
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Solution *
+                  Solution * (Rich Text)
                 </label>
-                <textarea
+                <RichTextEditor
                   value={formData.solution}
-                  onChange={(e) => setFormData(prev => ({ ...prev, solution: e.target.value }))}
-                  required
-                  rows={3}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  onChange={(value) => setFormData(prev => ({ ...prev, solution: value }))}
+                  placeholder="Describe the solution..."
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Result *
+                  Result * (Rich Text)
                 </label>
-                <textarea
+                <RichTextEditor
                   value={formData.result}
-                  onChange={(e) => setFormData(prev => ({ ...prev, result: e.target.value }))}
-                  required
-                  rows={3}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  onChange={(value) => setFormData(prev => ({ ...prev, result: value }))}
+                  placeholder="Describe the results..."
                 />
               </div>
             </div>

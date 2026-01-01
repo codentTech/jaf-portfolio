@@ -1,11 +1,11 @@
-'use client'
+'use client';
 
-import { motion } from 'framer-motion'
-import { Code, Zap, BarChart, ShoppingCart, TrendingUp } from 'lucide-react'
-import Section from '@/components/ui/Section'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import { services } from '@/data/services'
+import { useEffect, useState } from 'react';
+import { Code, Zap, BarChart, ShoppingCart, TrendingUp, Database, Cloud, Smartphone, Globe, Shield } from 'lucide-react';
+import Section from '@/components/ui/Section';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import { Service } from '@/types';
 
 const iconMap: Record<string, any> = {
   Code,
@@ -13,57 +13,94 @@ const iconMap: Record<string, any> = {
   BarChart,
   ShoppingCart,
   TrendingUp,
-}
+  Database,
+  Cloud,
+  Smartphone,
+  Globe,
+  Shield,
+};
 
 export default function ServicesPage() {
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
+
+  const fetchServices = async () => {
+    try {
+      const response = await fetch('/api/services');
+      const data = await response.json();
+      if (response.ok) {
+        setServices(data.services || []);
+      }
+    } catch (error) {
+      console.error('Error fetching services:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="pt-14 sm:pt-16 pb-10 sm:pb-12 lg:pb-16 bg-[#0f0f23] min-h-screen">
+        <Section
+          title="Services"
+          subtitle="Comprehensive web development solutions tailored to your needs"
+        >
+          <div className="text-center text-[#a0a0d0]">Loading services...</div>
+        </Section>
+      </div>
+    );
+  }
+
   return (
-    <Section
-      title="Services"
-      subtitle="Comprehensive web development solutions tailored to your needs"
-      className="pt-24 sm:pt-28"
-    >
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-        {services.map((service, index) => {
-          const Icon = iconMap[service.icon] || Code
-          return (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-            >
-              <Card className="h-full p-6 sm:p-8">
-                <motion.div
-                  className="inline-flex p-4 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 mb-4 sm:mb-6"
-                  whileHover={{ rotate: 360, scale: 1.1 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-                </motion.div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 sm:mb-4">
-                  {service.title}
-                </h3>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-4 sm:mb-6">
-                  {service.description}
-                </p>
-                <ul className="space-y-2">
-                  {service.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                      <div className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </motion.div>
-          )
-        })}
-      </div>
-      <div className="text-center">
-        <Button size="lg" asChild>
-          <a href="/contact">Get In Touch</a>
-        </Button>
-      </div>
-    </Section>
-  )
+    <div className="pt-14 sm:pt-16 pb-10 sm:pb-12 lg:pb-16 bg-[#0f0f23] min-h-screen">
+      <Section
+        title="Services"
+        subtitle="Comprehensive web development solutions tailored to your needs"
+      >
+        {services.length === 0 ? (
+          <div className="text-center text-[#a0a0d0]">
+            No services available at the moment.
+          </div>
+        ) : (
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
+              {services.map((service) => {
+                const Icon = iconMap[service.icon] || Code;
+                return (
+                  <Card key={service.id} className="h-full p-4 lg:p-5 group">
+                    <div className="inline-flex p-2.5 lg:p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 mb-3 lg:mb-4">
+                      <Icon className="w-5 h-5 lg:w-6 lg:h-6 text-purple-400" />
+                    </div>
+                    <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white mb-2 lg:mb-3 group-hover:text-purple-400 transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm lg:text-base text-[#a0a0d0] leading-relaxed mb-3 lg:mb-4">
+                      {service.description}
+                    </p>
+                    <ul className="space-y-1.5">
+                      {service.features.map((feature, idx) => (
+                        <li key={idx} className="flex items-center gap-1.5 text-xs sm:text-sm text-[#a0a0d0]">
+                          <div className="w-1 h-1 rounded-full bg-purple-500" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                );
+              })}
+            </div>
+            <div className="text-center">
+              <Button size="md" asChild>
+                <a href="/contact">Get In Touch</a>
+              </Button>
+            </div>
+          </>
+        )}
+      </Section>
+    </div>
+  );
 }

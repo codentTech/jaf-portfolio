@@ -50,7 +50,6 @@ export async function PUT(
       solution,
       result,
       featured,
-      slug,
     } = body;
 
     if (
@@ -73,6 +72,49 @@ export async function PUT(
 
     const supabase = createApiClient();
 
+    // Get current project to check if title changed
+    const { data: currentProject } = await supabase
+      .from("projects")
+      .select("title, slug")
+      .eq("id", params.id)
+      .single();
+
+    // Auto-generate slug from title on server side
+    let projectSlug = generateSlug(title);
+    
+    // Only update slug if title changed
+    if (currentProject && currentProject.title !== title) {
+      // Check if slug already exists for another project
+      const { data: existing } = await supabase
+        .from("projects")
+        .select("id")
+        .eq("slug", projectSlug)
+        .neq("id", params.id)
+        .single();
+
+      if (existing) {
+        // If slug exists, append a number
+        let counter = 1;
+        let newSlug = `${projectSlug}-${counter}`;
+        while (true) {
+          const { data: checkExisting } = await supabase
+            .from("projects")
+            .select("id")
+            .eq("slug", newSlug)
+            .neq("id", params.id)
+            .single();
+          
+          if (!checkExisting) break;
+          counter++;
+          newSlug = `${projectSlug}-${counter}`;
+        }
+        projectSlug = newSlug;
+      }
+    } else {
+      // Keep existing slug if title didn't change
+      projectSlug = currentProject?.slug || generateSlug(title);
+    }
+
     const updateData: any = {
       title,
       description,
@@ -89,23 +131,9 @@ export async function PUT(
       featured: featured || false,
     };
 
-    // Only update slug if provided and different
-    if (slug) {
-      // Check if new slug conflicts with another project
-      const { data: existing } = await supabase
-        .from("projects")
-        .select("id")
-        .eq("slug", slug)
-        .neq("id", params.id)
-        .single();
-
-      if (existing) {
-        return NextResponse.json(
-          { error: "A project with this slug already exists" },
-          { status: 400 }
-        );
-      }
-      updateData.slug = slug;
+    // Only update slug if title changed
+    if (currentProject && currentProject.title !== title) {
+      updateData.slug = projectSlug;
     }
 
     const { data, error } = await supabase

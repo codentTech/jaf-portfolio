@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import { generateSlug } from '@/lib/utils'
+import RichTextEditor from '@/components/ui/RichTextEditor'
 import toast from 'react-hot-toast'
 
 export default function EditBlogPostPage() {
@@ -22,7 +22,6 @@ export default function EditBlogPostPage() {
 
   const [formData, setFormData] = useState({
     title: '',
-    slug: '',
     excerpt: '',
     content: '',
     image: '',
@@ -55,7 +54,6 @@ export default function EditBlogPostPage() {
         const post = data.post
         setFormData({
           title: post.title || '',
-          slug: post.slug || '',
           excerpt: post.excerpt || '',
           content: post.content || '',
           image: post.image || '',
@@ -122,7 +120,7 @@ export default function EditBlogPostPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 pt-24 pb-16">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 pt-24 pb-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
         <Link
           href="/admin/blog"
@@ -151,19 +149,6 @@ export default function EditBlogPostPage() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Slug *
-              </label>
-              <input
-                type="text"
-                value={formData.slug}
-                onChange={(e) => setFormData(prev => ({ ...prev, slug: generateSlug(e.target.value) }))}
-                required
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                 Excerpt *
               </label>
               <textarea
@@ -177,14 +162,12 @@ export default function EditBlogPostPage() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Content * (Markdown supported)
+                Content * (Rich Text)
               </label>
-              <textarea
+              <RichTextEditor
                 value={formData.content}
-                onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                required
-                rows={15}
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono text-sm"
+                onChange={(value) => setFormData(prev => ({ ...prev, content: value }))}
+                placeholder="Write your blog post content..."
               />
             </div>
 

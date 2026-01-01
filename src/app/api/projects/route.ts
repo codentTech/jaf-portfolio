@@ -53,7 +53,8 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = createApiClient();
-    const slug = body.slug || generateSlug(title);
+    // Auto-generate slug from title on server side
+    const slug = generateSlug(title);
 
     // Check if slug already exists
     const { data: existing } = await supabase
@@ -63,10 +64,48 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (existing) {
-      return NextResponse.json(
-        { error: "A project with this slug already exists" },
-        { status: 400 }
-      );
+      // If slug exists, append a number
+      let counter = 1;
+      let newSlug = `${slug}-${counter}`;
+      while (true) {
+        const { data: checkExisting } = await supabase
+          .from("projects")
+          .select("id")
+          .eq("slug", newSlug)
+          .single();
+        
+        if (!checkExisting) break;
+        counter++;
+        newSlug = `${slug}-${counter}`;
+      }
+      const finalSlug = newSlug;
+      
+      const { data, error } = await supabase
+        .from("projects")
+        .insert({
+          title,
+          slug: finalSlug,
+          description,
+          long_description: longDescription,
+          image,
+          images: images || [],
+          video: video || null,
+          tech_stack: techStack || [],
+          live_url: liveUrl || null,
+          github_url: githubUrl || null,
+          problem,
+          solution,
+          result,
+          featured: featured || false,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+
+      return NextResponse.json({ project: data }, { status: 201 });
     }
 
     const { data, error } = await supabase

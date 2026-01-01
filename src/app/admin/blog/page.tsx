@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import ConfirmModal from '@/components/ui/ConfirmModal'
+import AdminNav from '@/components/admin/AdminNav'
 import { BlogPost } from '@/types'
 import { formatDate } from '@/lib/utils'
 import toast from 'react-hot-toast'
@@ -89,30 +90,30 @@ export default function AdminBlogPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-slate-600 dark:text-slate-400">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-[#0f0f23]">
+        <div className="text-[#a0a0d0]">Loading...</div>
       </div>
     )
   }
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 pt-24 pb-16">
+      <div className="min-h-screen bg-[#0f0f23] pt-14 sm:pt-16 pb-10 sm:pb-12 lg:pb-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             <div>
-              <h1 className="text-4xl font-bold mb-2 gradient-text">Blog Management</h1>
-              <p className="text-slate-600 dark:text-slate-400">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 gradient-text">Blog Management</h1>
+              <p className="text-sm sm:text-base text-[#a0a0d0]">
                 Manage your blog posts
               </p>
             </div>
             <div className="flex gap-3">
-              <Button variant="outline" onClick={handleLogout}>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
                 <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href="/admin/blog/new">
                   <Plus className="w-4 h-4 mr-2" />
                   New Post
@@ -121,13 +122,16 @@ export default function AdminBlogPage() {
             </div>
           </div>
 
+          {/* Navigation */}
+          <AdminNav />
+
           {/* Posts List */}
           {posts.length === 0 ? (
-            <Card className="p-12 text-center">
-              <p className="text-slate-600 dark:text-slate-400 mb-6">
+            <Card className="p-8 sm:p-12 text-center">
+              <p className="text-sm sm:text-base text-[#a0a0d0] mb-6">
                 No blog posts yet. Create your first post!
               </p>
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href="/admin/blog/new">
                   <Plus className="w-4 h-4 mr-2" />
                   Create First Post
@@ -137,23 +141,23 @@ export default function AdminBlogPage() {
           ) : (
             <div className="grid gap-4">
               {posts.map((post) => (
-                <Card key={post.id} className="p-6">
-                  <div className="flex justify-between items-start">
+                <Card key={post.id} className="p-4 lg:p-6">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white">
                           {post.title}
                         </h3>
                         {post.featured && (
-                          <span className="px-2 py-1 text-xs font-semibold rounded-lg bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400">
+                          <span className="px-2 py-1 text-xs font-medium rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
                             Featured
                           </span>
                         )}
                       </div>
-                      <p className="text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">
+                      <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2">
                         {post.excerpt}
                       </p>
-                      <div className="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-4 text-xs text-[#a0a0d0]">
                         <span>{formatDate(post.publishedAt)}</span>
                         <span>•</span>
                         <span>{post.readingTime} min read</span>
@@ -161,7 +165,7 @@ export default function AdminBlogPage() {
                         <span>{post.tags.length} tags</span>
                       </div>
                     </div>
-                    <div className="flex gap-2 ml-4">
+                    <div className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -184,7 +188,7 @@ export default function AdminBlogPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDeleteClick(post)}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400"
+                        className="text-red-400 hover:text-red-300"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>

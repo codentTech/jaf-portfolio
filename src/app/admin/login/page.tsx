@@ -18,26 +18,51 @@ export default function AdminLoginPage() {
     e.preventDefault()
     setLoading(true)
 
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    try {
+      // Check if Supabase is configured
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (!supabaseUrl) {
+        toast.error('Supabase is not configured. Please check your environment variables.')
+        setLoading(false)
+        return
+      }
 
-    if (signInError) {
-      toast.error(signInError.message || 'Failed to login. Please check your credentials.')
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+
+      if (signInError) {
+        console.error('Login error:', signInError)
+        // Provide more specific error messages
+        if (signInError.message.includes('Invalid login credentials') || signInError.message.includes('Email not confirmed')) {
+          toast.error('Invalid email or password. Please check your credentials.')
+        } else if (signInError.message.includes('User not found')) {
+          toast.error('User not found. Please make sure the user exists in Supabase Authentication.')
+        } else {
+          toast.error(signInError.message || 'Failed to login. Please check your credentials.')
+        }
+        setLoading(false)
+        return
+      }
+
+      if (data.user) {
+        toast.success('Login successful! Redirecting...')
+        router.push('/admin/blog')
+        router.refresh()
+      } else {
+        toast.error('Login failed. No user data returned.')
+        setLoading(false)
+      }
+    } catch (error) {
+      console.error('Unexpected login error:', error)
+      toast.error('An unexpected error occurred. Please try again.')
       setLoading(false)
-      return
-    }
-
-    if (data.user) {
-      toast.success('Login successful! Redirecting...')
-      router.push('/admin/blog')
-      router.refresh()
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-cyan-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-cyan-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4">
       <Card className="w-full max-w-md p-8">
         <h1 className="text-3xl font-bold text-center mb-6 gradient-text">
           Admin Login

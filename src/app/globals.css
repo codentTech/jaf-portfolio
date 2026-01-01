@@ -3,40 +3,50 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --primary: #0ea5e9;
-  --primary-dark: #0284c7;
-  --secondary: #06b6d4;
-  --accent: #14b8a6;
-}
-
-.dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --primary: #0ea5e9;
-  --primary-dark: #0284c7;
-  --secondary: #06b6d4;
-  --accent: #14b8a6;
+  --bg: #0f0f23;
+  --surface: #1a1a3e;
+  --border: #2a2a5e;
+  --text: #f0f0ff;
+  --text-muted: #a0a0d0;
+  --primary: #8b5cf6;
+  --primary-hover: #7c3aed;
+  --secondary: #ec4899;
+  --accent: #06b6d4;
+  --accent-hover: #0891b2;
 }
 
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+  cursor: none;
 }
 
 html {
   scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 4rem;
+  font-size: 14px;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text);
+  background: var(--bg);
   overflow-x: hidden;
-  text-rendering: optimizeLegibility;
+  /* Fluid base font size: scales from 14px to 18px between 640px and 1920px */
+  font-size: clamp(14px, 0.875rem + 0.25vw, 18px);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+a, button, [role="button"], input, textarea, select {
+  cursor: none;
 }
 
 @layer utilities {
@@ -44,86 +54,110 @@ body {
     text-wrap: balance;
   }
 
-  .gradient-primary {
-    @apply bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-500;
+  .gradient-text {
+    @apply bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent;
   }
 
-  .gradient-text {
-    @apply bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-500 bg-clip-text text-transparent;
+  .gradient-bg {
+    @apply bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-cyan-500/20;
+  }
+
+  .gradient-primary {
+    @apply bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500;
   }
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #0ea5e9, #06b6d4);
-  border-radius: 5px;
+  background: linear-gradient(180deg, #8b5cf6, #ec4899, #06b6d4);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #06b6d4, #14b8a6);
+  background: linear-gradient(180deg, #ec4899, #06b6d4, #8b5cf6);
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #0284c7, #0891b2);
+::selection {
+  background: var(--primary);
+  color: white;
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #0891b2, #0d9488);
-}
-
-/* Remove focus outline */
-input:focus,
-textarea:focus,
-select:focus,
-button:focus,
-a:focus {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-button:focus-visible,
-a:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* Performance optimizations */
 * {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  transition: all 0.2s ease;
 }
 
-/* Optimize scroll performance */
-section {
-  contain: layout style paint;
-  transform: translateZ(0);
-}
-
-/* Image optimization */
 img {
   max-width: 100%;
   height: auto;
   display: block;
 }
 
-/* Reduce motion */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Animated gradient background */
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animated-gradient {
+  background: linear-gradient(-45deg, #8b5cf6, #ec4899, #06b6d4, #8b5cf6);
+  background-size: 400% 400%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+/* Fluid typography utilities */
+@layer utilities {
+  .text-fluid-xs {
+    font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  }
+  
+  .text-fluid-sm {
+    font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+  }
+  
+  .text-fluid-base {
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+  }
+  
+  .text-fluid-lg {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  }
+  
+  .text-fluid-xl {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  }
+  
+  .text-fluid-2xl {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  }
+  
+  .text-fluid-3xl {
+    font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);
+  }
+  
+  .text-fluid-4xl {
+    font-size: clamp(2.25rem, 1.8rem + 1.8vw, 3.5rem);
+  }
+  
+  .text-fluid-5xl {
+    font-size: clamp(3rem, 2.2rem + 2.5vw, 4.5rem);
+  }
+  
+  .text-fluid-6xl {
+    font-size: clamp(3.75rem, 2.8rem + 3vw, 5.5rem);
+  }
+  
+  .text-fluid-7xl {
+    font-size: clamp(4.5rem, 3.5rem + 4vw, 7rem);
   }
 }

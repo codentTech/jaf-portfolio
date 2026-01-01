@@ -1,6 +1,6 @@
 import { Service } from '@/types'
 
-export const services: Service[] = [
+export const services: Omit<Service, 'slug' | 'content' | 'featured' | 'createdAt'>[] = [
   {
     id: '1',
     title: 'Web Development',

@@ -1,96 +1,92 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import Section from '@/components/ui/Section'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import { Project } from '@/types'
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
+import Section from '@/components/ui/Section';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import { Project } from '@/types';
 
 export default function ProjectsSection() {
-  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([])
-  const [loading, setLoading] = useState(true)
+  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const response = await fetch('/api/projects')
-        const data = await response.json()
+        const response = await fetch('/api/projects');
+        const data = await response.json();
         if (response.ok) {
-          const projects = (data.projects || []).filter((p: Project) => p.featured).slice(0, 3)
-          setFeaturedProjects(projects)
+          const projects = (data.projects || []).filter((p: Project) => p.featured).slice(0, 3);
+          setFeaturedProjects(projects);
         }
       } catch (error) {
-        console.error('Error fetching projects:', error)
+        console.error('Error fetching projects:', error);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-    fetchProjects()
-  }, [])
+    };
+    fetchProjects();
+  }, []);
 
-  if (loading) {
-    return null
-  }
-
-  if (featuredProjects.length === 0) {
-    return null
+  if (loading || featuredProjects.length === 0) {
+    return null;
   }
 
   return (
     <Section
-      title="Featured Projects"
-      subtitle="A selection of my recent work"
-      className="bg-white dark:bg-slate-950"
+      title="Featured Work"
+      subtitle="A selection of recent projects"
     >
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-        {featuredProjects.map((project, index) => (
-          <motion.div
-            key={project.id}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-          >
-            <Link href={`/portfolio/${project.slug}`}>
-              <Card className="h-full p-0 overflow-hidden group">
-                <div className="relative h-48 sm:h-56 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    loading="eager"
-                    decoding="async"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
+        {featuredProjects.map((project) => (
+          <Link key={project.id} href={`/portfolio/${project.slug}`}>
+            <Card className="h-full p-0 overflow-hidden group">
+              <div className="relative h-40 sm:h-48 lg:h-56 overflow-hidden bg-[#1a1a3e]">
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill
+                  className="object-cover group-hover:opacity-80 transition-opacity"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
+              </div>
+              <div className="p-4 lg:p-5">
+                <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
+                  {project.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2 leading-relaxed">
+                  {project.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {(project.techStack || []).slice(0, 2).map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2 py-1 rounded text-xs bg-[#0f0f23] text-[#a0a0d0] border border-[#2a2a5e]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
-                <div className="p-6 sm:p-8">
-                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-slate-600 dark:text-slate-400 mb-4 line-clamp-2">
-                    {project.description}
-                  </p>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-sky-600 dark:text-cyan-400 group-hover:gap-3 transition-all">
-                    View Project
-                    <ArrowRight className="w-4 h-4" />
-                  </div>
+                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-purple-400">
+                  View
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
-              </Card>
-            </Link>
-          </motion.div>
+              </div>
+            </Card>
+          </Link>
         ))}
       </div>
       <div className="text-center">
-        <Button size="lg" asChild>
+        <Button size="md" variant="outline" asChild>
           <Link href="/portfolio">
-            View All Projects
-            <ArrowRight className="ml-2 w-5 h-5" />
+            View All
+            <ArrowRight className="ml-1.5 w-4 h-4" />
           </Link>
         </Button>
       </div>
     </Section>
-  )
+  );
 }
