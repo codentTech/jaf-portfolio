@@ -10,12 +10,10 @@ import { formatDate } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-export async function generateStaticParams() {
-  const projects = await getAllProjects();
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+// Removed generateStaticParams to allow dynamic rendering
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const project = await getProjectBySlug(params.slug);

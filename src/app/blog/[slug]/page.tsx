@@ -7,12 +7,10 @@ import ReactMarkdown from 'react-markdown';
 import { getBlogPostBySlug, getAllBlogPosts } from '@/lib/supabase/blog';
 import { formatDate } from '@/lib/utils';
 
-export async function generateStaticParams() {
-  const posts = await getAllBlogPosts();
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+// Removed generateStaticParams to allow dynamic rendering
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const post = await getBlogPostBySlug(params.slug);

@@ -13,15 +13,15 @@ export default function TestimonialsSection() {
       subtitle="What clients say about working with me"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {testimonials.map((testimonial) => (
-            <Card key={testimonial.id} className="p-4 lg:p-5 h-full flex flex-col">
+            <Card key={testimonial.id} className="p-4 sm:p-5 h-full flex flex-col">
               {/* Stars Rating */}
               <div className="flex gap-1 mb-3">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <Star
                     key={i}
-                    className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-yellow-400 text-yellow-400"
                   />
                 ))}
               </div>
@@ -32,20 +32,20 @@ export default function TestimonialsSection() {
               </p>
 
               {/* Author Info */}
-              <div className="flex items-center gap-3 pt-4 border-t border-[#2a2a5e]">
+              <div className="flex items-center gap-2 sm:gap-3 pt-4 border-t border-[#2a2a5e]">
                 <Image
                   src={testimonial.avatar}
                   alt={testimonial.name}
                   width={48}
                   height={48}
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-purple-500/50"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-purple-500/50 flex-shrink-0"
                   loading="lazy"
                 />
-                <div>
-                  <h4 className="text-sm sm:text-base font-semibold text-white mb-0.5">
+                <div className="min-w-0">
+                  <h4 className="text-sm sm:text-base font-semibold text-white mb-0.5 truncate">
                     {testimonial.name}
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#a0a0d0]">
+                  <p className="text-xs sm:text-sm text-[#a0a0d0] truncate">
                     {testimonial.role} at {testimonial.company}
                   </p>
                 </div>

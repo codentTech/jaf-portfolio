@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createApiClient } from '@/lib/supabase/api';
 import { generateSlug } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // GET - Fetch single service
 export async function GET(
   request: NextRequest,
@@ -20,7 +23,16 @@ export async function GET(
       return NextResponse.json({ error: 'Service not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ service: data });
+    return NextResponse.json(
+      { service: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: 'Failed to fetch service' },
@@ -133,19 +145,70 @@ export async function DELETE(
   try {
     const supabase = createApiClient();
 
-    const { error } = await supabase
+    // First, verify the service exists
+    const { data: existingService, error: fetchError } = await supabase
       .from('services')
-      .delete()
-      .eq('id', params.id);
+      .select('id')
+      .eq('id', params.id)
+      .single();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (fetchError || !existingService) {
+      console.error('Service not found:', params.id, fetchError);
+      return NextResponse.json(
+        { error: 'Service not found' },
+        {
+          status: 404,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
     }
 
-    return NextResponse.json({ success: true });
-  } catch (error) {
+    // Delete the service
+    const { data, error } = await supabase
+      .from('services')
+      .delete()
+      .eq('id', params.id)
+      .select();
+
+    if (error) {
+      console.error('Delete error:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
+      return NextResponse.json(
+        { error: error.message || 'Failed to delete service', details: error },
+        {
+          status: 500,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
+    }
+
+    // Verify deletion
+    if (!data || data.length === 0) {
+      console.warn('Delete returned no data, but no error occurred');
+    }
+
     return NextResponse.json(
-      { error: 'Failed to delete service' },
+      { success: true, deleted: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
+  } catch (error: any) {
+    console.error('Unexpected error during delete:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete service', details: error?.message },
       { status: 500 }
     );
   }

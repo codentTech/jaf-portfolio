@@ -5,7 +5,6 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import Toaster from '@/components/Toaster';
-import CustomCursor from '@/components/CustomCursor';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -75,7 +74,6 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} bg-[#0f0f23] text-white`}>
         <ThemeProvider>
-          <CustomCursor />
           <Header />
           <main>{children}</main>
           <Footer />

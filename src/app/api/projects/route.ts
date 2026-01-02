@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
 import { generateSlug } from "@/lib/utils";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // GET - Fetch all projects
 export async function GET() {
   try {
@@ -16,7 +19,16 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ projects: data || [] });
+    return NextResponse.json(
+      { projects: data || [] },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch projects" },
@@ -80,24 +92,30 @@ export async function POST(request: NextRequest) {
       }
       const finalSlug = newSlug;
       
+      const insertData: any = {
+        title,
+        slug: finalSlug,
+        description,
+        long_description: longDescription,
+        image,
+        video: video || null,
+        tech_stack: techStack || [],
+        live_url: liveUrl || null,
+        github_url: githubUrl || null,
+        problem,
+        solution,
+        result,
+        featured: featured || false,
+      };
+      
+      // Only include images if provided
+      if (images && Array.isArray(images) && images.length > 0) {
+        insertData.images = images;
+      }
+
       const { data, error } = await supabase
         .from("projects")
-        .insert({
-          title,
-          slug: finalSlug,
-          description,
-          long_description: longDescription,
-          image,
-          images: images || [],
-          video: video || null,
-          tech_stack: techStack || [],
-          live_url: liveUrl || null,
-          github_url: githubUrl || null,
-          problem,
-          solution,
-          result,
-          featured: featured || false,
-        })
+        .insert(insertData)
         .select()
         .single();
 
@@ -108,24 +126,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ project: data }, { status: 201 });
     }
 
+    const insertData: any = {
+      title,
+      slug,
+      description,
+      long_description: longDescription,
+      image,
+      video: video || null,
+      tech_stack: techStack || [],
+      live_url: liveUrl || null,
+      github_url: githubUrl || null,
+      problem,
+      solution,
+      result,
+      featured: featured || false,
+    };
+    
+    // Only include images if provided
+    if (images && Array.isArray(images) && images.length > 0) {
+      insertData.images = images;
+    }
+
     const { data, error } = await supabase
       .from("projects")
-      .insert({
-        title,
-        slug,
-        description,
-        long_description: longDescription,
-        image,
-        images: images || [],
-        video: video || null,
-        tech_stack: techStack || [],
-        live_url: liveUrl || null,
-        github_url: githubUrl || null,
-        problem,
-        solution,
-        result,
-        featured: featured || false,
-      })
+      .insert(insertData)
       .select()
       .single();
 

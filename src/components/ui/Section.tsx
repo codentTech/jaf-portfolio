@@ -12,19 +12,19 @@ const Section = forwardRef<HTMLElement, SectionProps>(
     return (
       <section
         ref={ref}
-        className={cn('py-10 sm:py-12 lg:py-16', className)}
+        className={cn('py-8 sm:py-10 lg:py-12 xl:py-16', className)}
         {...props}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {(title || subtitle) && (
-            <div className="mb-8 sm:mb-10 lg:mb-12">
+            <div className="mb-6 sm:mb-8 lg:mb-10 xl:mb-12">
               {title && (
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold text-white mb-2 lg:mb-3">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl text-white mb-2 sm:mb-3 leading-tight">
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p className="text-sm sm:text-base lg:text-lg xl:text-xl 2xl:text-2xl text-[#a0a0d0] max-w-3xl">
+                <p className="text-sm sm:text-base lg:text-lg text-[#a0a0d0] max-w-3xl leading-relaxed">
                   {subtitle}
                 </p>
               )}

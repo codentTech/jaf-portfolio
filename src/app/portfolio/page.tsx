@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -27,7 +29,10 @@ export default function PortfolioPage() {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch('/api/projects');
+      const response = await fetch('/api/projects', {
+        cache: 'no-store',
+        next: { revalidate: 0 }
+      });
       const data = await response.json();
       if (response.ok) {
         setProjects(data.projects || []);
@@ -59,10 +64,10 @@ export default function PortfolioPage() {
       {/* Hero Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-12 lg:mb-16">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white mb-4 lg:mb-6">
+          <h1 className="text-h1 text-white mb-4 lg:mb-6">
             <span className="gradient-text">My Portfolio</span>
           </h1>
-          <p className="text-base sm:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl text-[#a0a0d0] leading-relaxed mb-6 lg:mb-8 max-w-4xl mx-auto">
+          <p className="text-body text-[#a0a0d0] mb-6 lg:mb-8 max-w-4xl mx-auto">
             A collection of projects showcasing my expertise in modern web development, 
             from full-stack applications to innovative solutions.
           </p>
@@ -73,8 +78,8 @@ export default function PortfolioPage() {
               { label: 'Technologies', value: allTechs.length },
             ].map(({ label, value }) => (
               <div key={label} className="px-4 py-2 rounded-lg bg-[#1a1a3e] border border-[#2a2a5e]">
-                <div className="text-lg sm:text-xl font-bold gradient-text">{value}</div>
-                <div className="text-xs sm:text-sm text-[#a0a0d0]">{label}</div>
+                <div className="text-h4 font-bold gradient-text">{value}</div>
+                <div className="text-body-sm text-[#a0a0d0]">{label}</div>
               </div>
             ))}
           </div>
@@ -104,15 +109,15 @@ export default function PortfolioPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
                   </div>
                   <div className="p-4 lg:p-5 relative z-10">
-                    <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
+                    <h3 className="text-h4 font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
                       {project.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2 leading-relaxed">
+                    <p className="text-body-sm text-[#a0a0d0] mb-3 line-clamp-2">
                       {project.description}
                     </p>
-                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-purple-400">
+                    <div className="flex items-center gap-1.5 text-label-sm font-medium text-purple-400">
                       View Project
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
                 </Card>
@@ -123,7 +128,7 @@ export default function PortfolioPage() {
       )}
 
       {/* All Projects with Filter */}
-      <Section
+    <Section
         title="All Projects"
         subtitle="Browse through all my work"
       >
@@ -132,12 +137,12 @@ export default function PortfolioPage() {
           <div className="mb-6 lg:mb-8">
             <div className="flex items-center gap-3 mb-4">
               <Filter className="w-4 h-4 text-[#a0a0d0]" />
-              <span className="text-sm font-medium text-white">Filter by Technology:</span>
+              <span className="text-label-sm font-medium text-white">Filter by Technology:</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setFilter('all')}
-                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-label-sm font-medium transition-colors ${
                   filter === 'all'
                     ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50'
                     : 'bg-[#1a1a3e] text-[#a0a0d0] border border-[#2a2a5e] hover:border-purple-500/30'
@@ -149,7 +154,7 @@ export default function PortfolioPage() {
                 <button
                   key={tech}
                   onClick={() => setFilter(tech)}
-                  className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                  className={`px-4 py-2 rounded-lg text-label-sm font-medium transition-colors ${
                     filter === tech
                       ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50'
                       : 'bg-[#1a1a3e] text-[#a0a0d0] border border-[#2a2a5e] hover:border-purple-500/30'
@@ -164,7 +169,7 @@ export default function PortfolioPage() {
 
         {/* Projects Grid */}
         {filteredProjects.length === 0 ? (
-          <div className="text-center py-12">
+        <div className="text-center py-12">
             <p className="text-sm sm:text-base text-[#a0a0d0]">
               No projects found with this filter.
           </p>
@@ -239,7 +244,7 @@ export default function PortfolioPage() {
                             <Github className="w-3.5 h-3.5" />
                           </a>
                         )}
-                      </div>
+                  </div>
                   </div>
                 </div>
               </Card>

@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Plus, X } from 'lucide-react';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -98,20 +97,20 @@ export default function NewServicePage() {
   return (
     <div className="min-h-screen bg-[#0f0f23] pt-14 sm:pt-16 pb-10 sm:pb-12 lg:pb-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
-        <Link
-          href="/admin/services"
-          className="inline-flex items-center gap-2 text-sm text-[#a0a0d0] hover:text-purple-400 mb-6 transition-colors"
+        <button
+          onClick={() => router.push("/admin/services")}
+          className="inline-flex items-center gap-2 text-body-sm text-[#a0a0d0] hover:text-purple-400 mb-6 transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           Back to Services
-        </Link>
+        </button>
 
-        <Card className="p-5 lg:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold mb-6 gradient-text">Create New Service</h1>
+        <Card className="p-6 lg:p-8">
+          <h1 className="text-h2 font-bold mb-6 gradient-text">Create New Service</h1>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Title *
               </label>
               <input
@@ -119,13 +118,13 @@ export default function NewServicePage() {
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
                 required
-                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-sm sm:text-base text-white focus:border-purple-500/50 focus:outline-none transition-colors"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors"
                 placeholder="Service title"
               />
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Short Description *
               </label>
               <textarea
@@ -133,13 +132,13 @@ export default function NewServicePage() {
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 required
                 rows={3}
-                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-sm sm:text-base text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors resize-none"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors resize-none"
                 placeholder="Short description of the service"
               />
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Content * (Rich Text)
               </label>
               <RichTextEditor
@@ -150,14 +149,14 @@ export default function NewServicePage() {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Icon *
               </label>
               <select
                 value={formData.icon}
                 onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
                 required
-                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-sm sm:text-base text-white focus:border-purple-500/50 focus:outline-none transition-colors"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white focus:border-purple-500/50 focus:outline-none transition-colors"
               >
                 {iconOptions.map(icon => (
                   <option key={icon} value={icon}>{icon}</option>
@@ -166,7 +165,7 @@ export default function NewServicePage() {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Features
               </label>
               <div className="flex gap-2 mb-2">
@@ -199,14 +198,14 @@ export default function NewServicePage() {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-white mb-1.5">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Image URL
               </label>
               <input
                 type="url"
                 value={formData.image}
                 onChange={(e) => setFormData(prev => ({ ...prev, image: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-sm sm:text-base text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors"
                 placeholder="https://images.pexels.com/photos/..."
               />
             </div>
@@ -229,8 +228,8 @@ export default function NewServicePage() {
                 <Save className="w-4 h-4 mr-1.5" />
                 {saving ? 'Creating...' : 'Create Service'}
               </Button>
-              <Button type="button" size="md" variant="outline" asChild>
-                <Link href="/admin/services">Cancel</Link>
+              <Button type="button" size="md" variant="outline" onClick={() => router.push("/admin/services")}>
+                Cancel
               </Button>
             </div>
           </form>

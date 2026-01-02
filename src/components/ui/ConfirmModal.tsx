@@ -28,7 +28,7 @@ export default function ConfirmModal({
 }: ConfirmModalProps) {
   const handleConfirm = () => {
     onConfirm()
-    onClose()
+    // Don't call onClose here - let the parent handle it after async operations complete
   }
 
   return (

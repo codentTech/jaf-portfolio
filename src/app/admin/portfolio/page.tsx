@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Edit, Trash2, LogOut, Eye } from "lucide-react";
@@ -26,49 +26,70 @@ export default function AdminPortfolioPage() {
   });
   const router = useRouter();
   const supabase = createClient();
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
     checkAuth();
     fetchProjects();
   }, []);
 
-  const checkAuth = async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      router.push("/admin/login");
-      return;
-    }
-    setUser(user);
-  };
-
-  const fetchProjects = async () => {
+  const checkAuth = useCallback(async () => {
     try {
-      const response = await fetch("/api/projects");
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/admin/login");
+        return;
+      }
+      setUser(user);
+    } catch (error) {
+      console.error("Auth error:", error);
+      router.push("/admin/login");
+    }
+  }, [router, supabase]);
+
+  const fetchProjects = useCallback(async (cacheBust = false) => {
+    try {
+      const url = cacheBust 
+        ? `/api/projects?t=${Date.now()}`
+        : "/api/projects";
+      
+      const response = await fetch(url, {
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
       const data = await response.json();
       if (response.ok) {
         // Transform Supabase data to match Project interface
         const transformedProjects = (data.projects || []).map(
-          (project: any) => ({
-            id: project.id,
-            title: project.title,
-            slug: project.slug,
-            description: project.description,
-            longDescription: project.long_description,
-            image: project.image,
-            images: project.images || [],
-            video: project.video,
-            techStack: project.tech_stack || [],
-            liveUrl: project.live_url,
-            githubUrl: project.github_url,
-            problem: project.problem,
-            solution: project.solution,
-            result: project.result,
-            featured: project.featured || false,
-            createdAt: project.created_at,
-          })
-        );
+          (project: any) => {
+            if (!project.id) {
+              console.warn('Project missing ID:', project);
+            }
+            return {
+              id: project.id,
+              title: project.title,
+              slug: project.slug,
+              description: project.description,
+              longDescription: project.long_description,
+              image: project.image,
+              images: project.images || [],
+              video: project.video,
+              techStack: project.tech_stack || [],
+              liveUrl: project.live_url,
+              githubUrl: project.github_url,
+              problem: project.problem,
+              solution: project.solution,
+              result: project.result,
+              featured: project.featured || false,
+              createdAt: project.created_at,
+            };
+          }
+        ).filter((project: Project) => project.id); // Filter out any projects without IDs
         setProjects(transformedProjects);
       } else {
         toast.error(data.error || "Failed to fetch projects");
@@ -79,40 +100,75 @@ export default function AdminPortfolioPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleDeleteClick = (project: Project) => {
+  const handleDeleteClick = useCallback((project: Project) => {
+    if (!project || !project.id) {
+      console.error('Invalid project passed to handleDeleteClick:', project);
+      toast.error('Invalid project data');
+      return;
+    }
     setDeleteModal({ isOpen: true, project });
-  };
+  }, []);
 
-  const handleDeleteConfirm = async () => {
-    if (!deleteModal.project) return;
+  const handleDeleteConfirm = useCallback(async () => {
+    // Capture project data immediately before modal can close
+    const projectToDelete = deleteModal.project;
+    
+    if (!projectToDelete) {
+      console.error('No project selected for deletion');
+      toast.error('No project selected');
+      setDeleteModal({ isOpen: false, project: null });
+      return;
+    }
+
+    const projectId = projectToDelete.id;
+
+    if (!projectId) {
+      console.error('Project ID is missing:', projectToDelete);
+      console.error('Full project object:', JSON.stringify(projectToDelete, null, 2));
+      toast.error('Invalid project ID');
+      setDeleteModal({ isOpen: false, project: null });
+      return;
+    }
+
+    console.log('Deleting project with ID:', projectId);
+
+    // Close modal immediately to prevent double-closing
+    setDeleteModal({ isOpen: false, project: null });
 
     try {
-      const response = await fetch(`/api/projects/${deleteModal.project.id}`, {
+      const response = await fetch(`/api/projects/${projectId}`, {
         method: "DELETE",
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
       });
 
       if (response.ok) {
         toast.success("Project deleted successfully");
-        fetchProjects();
+        // Optimistically remove from state immediately
+        setProjects((prev) => prev.filter((p) => p.id !== projectId));
+        // Wait a bit for DB to commit, then refetch with cache busting
+        setTimeout(() => {
+          fetchProjects(true);
+        }, 300);
       } else {
         const data = await response.json();
+        console.error('Delete failed:', data);
         toast.error(data.error || "Failed to delete project");
       }
     } catch (error) {
       console.error("Error deleting project:", error);
       toast.error("Failed to delete project");
-    } finally {
-      setDeleteModal({ isOpen: false, project: null });
     }
-  };
+  }, [deleteModal.project, fetchProjects]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     await supabase.auth.signOut();
     toast.success("Logged out successfully");
     router.push("/admin/login");
-  };
+  }, [supabase, router]);
 
   if (loading) {
     return (
@@ -129,10 +185,10 @@ export default function AdminPortfolioPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 gradient-text">
+              <h1 className="text-h2 font-bold mb-2 gradient-text">
                 Portfolio Management
               </h1>
-              <p className="text-sm sm:text-base text-[#a0a0d0]">
+              <p className="text-body-sm text-[#a0a0d0]">
                 Manage your portfolio projects
               </p>
             </div>
@@ -141,11 +197,9 @@ export default function AdminPortfolioPage() {
                 <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
-              <Button size="sm" asChild>
-                <Link href="/admin/portfolio/new">
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Project
-                </Link>
+              <Button size="sm" onClick={() => router.push("/admin/portfolio/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                New Project
               </Button>
             </div>
           </div>
@@ -156,14 +210,12 @@ export default function AdminPortfolioPage() {
           {/* Projects List */}
           {projects?.length === 0 ? (
             <Card className="p-8 sm:p-12 text-center">
-              <p className="text-sm sm:text-base text-[#a0a0d0] mb-6">
+              <p className="text-body text-[#a0a0d0] mb-6">
                 No projects yet. Create your first project!
               </p>
-              <Button size="sm" asChild>
-                <Link href="/admin/portfolio/new">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create First Project
-                </Link>
+              <Button size="sm" onClick={() => router.push("/admin/portfolio/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create First Project
               </Button>
             </Card>
           ) : (
@@ -173,19 +225,19 @@ export default function AdminPortfolioPage() {
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white">
+                        <h3 className="text-h4 font-semibold text-white">
                           {project.title}
                         </h3>
                         {project.featured && (
-                          <span className="px-2 py-1 text-xs font-medium rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                          <span className="px-2 py-1 text-body-xs font-medium rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
                             Featured
                           </span>
                         )}
                       </div>
-                      <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2">
+                      <p className="text-body-sm text-[#a0a0d0] mb-3 line-clamp-2">
                         {project.description}
                       </p>
-                      <div className="flex items-center gap-4 text-xs text-[#a0a0d0]">
+                      <div className="flex items-center gap-4 text-body-xs text-[#a0a0d0]">
                         <span>{formatDate(project.createdAt)}</span>
                         <span>•</span>
                         <span>
@@ -202,10 +254,12 @@ export default function AdminPortfolioPage() {
                           <Eye className="w-4 h-4" />
                         </Link>
                       </Button>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/portfolio/${project.id}/edit`}>
-                          <Edit className="w-4 h-4" />
-                        </Link>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => router.push(`/admin/portfolio/${project.id}/edit`)}
+                      >
+                        <Edit className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="outline"
@@ -230,7 +284,7 @@ export default function AdminPortfolioPage() {
         onClose={() => setDeleteModal({ isOpen: false, project: null })}
         onConfirm={handleDeleteConfirm}
         title="Delete Project"
-        message={`Are you sure you want to delete "${deleteModal.project?.title}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete "${deleteModal.project?.title || 'this project'}"? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"

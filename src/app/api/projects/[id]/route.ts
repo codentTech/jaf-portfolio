@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
 import { generateSlug } from "@/lib/utils";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // GET - Fetch single project
 export async function GET(
   request: NextRequest,
@@ -20,7 +23,16 @@ export async function GET(
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ project: data });
+    return NextResponse.json(
+      { project: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch project" },
@@ -120,7 +132,6 @@ export async function PUT(
       description,
       long_description: longDescription,
       image,
-      images: images || [],
       video: video || null,
       tech_stack: techStack || [],
       live_url: liveUrl || null,
@@ -130,6 +141,11 @@ export async function PUT(
       result,
       featured: featured || false,
     };
+    
+    // Only include images if provided
+    if (images !== undefined) {
+      updateData.images = images || [];
+    }
 
     // Only update slug if title changed
     if (currentProject && currentProject.title !== title) {
@@ -164,19 +180,70 @@ export async function DELETE(
   try {
     const supabase = createApiClient();
 
-    const { error } = await supabase
+    // First, verify the project exists
+    const { data: existingProject, error: fetchError } = await supabase
       .from("projects")
-      .delete()
-      .eq("id", params.id);
+      .select("id")
+      .eq("id", params.id)
+      .single();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (fetchError || !existingProject) {
+      console.error('Project not found:', params.id, fetchError);
+      return NextResponse.json(
+        { error: "Project not found" },
+        {
+          status: 404,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
     }
 
-    return NextResponse.json({ success: true });
-  } catch (error) {
+    // Delete the project
+    const { data, error } = await supabase
+      .from("projects")
+      .delete()
+      .eq("id", params.id)
+      .select();
+
+    if (error) {
+      console.error('Delete error:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
+      return NextResponse.json(
+        { error: error.message || "Failed to delete project", details: error },
+        {
+          status: 500,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
+    }
+
+    // Verify deletion
+    if (!data || data.length === 0) {
+      console.warn('Delete returned no data, but no error occurred');
+    }
+
     return NextResponse.json(
-      { error: "Failed to delete project" },
+      { success: true, deleted: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
+  } catch (error: any) {
+    console.error('Unexpected error during delete:', error);
+    return NextResponse.json(
+      { error: "Failed to delete project", details: error?.message },
       { status: 500 }
     );
   }

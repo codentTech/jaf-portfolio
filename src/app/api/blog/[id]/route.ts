@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
 import { calculateReadingTime, generateSlug } from "@/lib/utils";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // GET - Fetch single blog post
 export async function GET(
   request: NextRequest,
@@ -23,7 +26,16 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ post: data });
+    return NextResponse.json(
+      { post: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch blog post" },
@@ -139,19 +151,70 @@ export async function DELETE(
   try {
     const supabase = createApiClient();
 
-    const { error } = await supabase
+    // First, verify the post exists
+    const { data: existingPost, error: fetchError } = await supabase
       .from("blog_posts")
-      .delete()
-      .eq("id", params.id);
+      .select("id")
+      .eq("id", params.id)
+      .single();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (fetchError || !existingPost) {
+      console.error('Blog post not found:', params.id, fetchError);
+      return NextResponse.json(
+        { error: "Blog post not found" },
+        {
+          status: 404,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
     }
 
-    return NextResponse.json({ success: true });
-  } catch (error) {
+    // Delete the post
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .delete()
+      .eq("id", params.id)
+      .select();
+
+    if (error) {
+      console.error('Delete error:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
+      return NextResponse.json(
+        { error: error.message || "Failed to delete blog post", details: error },
+        {
+          status: 500,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        }
+      );
+    }
+
+    // Verify deletion
+    if (!data || data.length === 0) {
+      console.warn('Delete returned no data, but no error occurred');
+    }
+
     return NextResponse.json(
-      { error: "Failed to delete blog post" },
+      { success: true, deleted: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
+  } catch (error: any) {
+    console.error('Unexpected error during delete:', error);
+    return NextResponse.json(
+      { error: "Failed to delete blog post", details: error?.message },
       { status: 500 }
     );
   }

@@ -62,14 +62,14 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-cyan-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#0f0f23] px-4">
       <Card className="w-full max-w-md p-8">
-        <h1 className="text-3xl font-bold text-center mb-6 gradient-text">
+        <h1 className="text-h2 font-bold text-center mb-6 gradient-text">
           Admin Login
         </h1>
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+            <label className="block text-label-sm font-semibold text-white mb-2">
               Email
             </label>
             <input
@@ -77,12 +77,12 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
               placeholder="your@email.com"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+            <label className="block text-label-sm font-semibold text-white mb-2">
               Password
             </label>
             <input
@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
               placeholder="••••••••"
             />
           </div>

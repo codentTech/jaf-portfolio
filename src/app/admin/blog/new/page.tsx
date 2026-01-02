@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save } from 'lucide-react'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
@@ -86,22 +85,22 @@ export default function NewBlogPostPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-cyan-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 pt-24 pb-16">
+    <div className="min-h-screen bg-[#0f0f23] pt-14 sm:pt-16 pb-10 sm:pb-12 lg:pb-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
-        <Link
-          href="/admin/blog"
-          className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-cyan-400 mb-6 transition-colors"
+        <button
+          onClick={() => router.push("/admin/blog")}
+          className="inline-flex items-center gap-2 text-body-sm text-[#a0a0d0] hover:text-purple-400 mb-6 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Blog
-        </Link>
+        </button>
 
-        <Card className="p-8">
-          <h1 className="text-3xl font-bold mb-6 gradient-text">Create New Blog Post</h1>
+        <Card className="p-6 lg:p-8">
+          <h1 className="text-h2 font-bold mb-6 gradient-text">Create New Blog Post</h1>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Title *
               </label>
               <input
@@ -109,13 +108,13 @@ export default function NewBlogPostPage() {
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
                 required
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
                 placeholder="Enter blog post title"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Excerpt *
               </label>
               <textarea
@@ -123,13 +122,13 @@ export default function NewBlogPostPage() {
                 onChange={(e) => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
                 required
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors resize-none"
                 placeholder="Short description (50-150 words)"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Content * (Rich Text)
               </label>
               <RichTextEditor
@@ -140,53 +139,53 @@ export default function NewBlogPostPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Featured Image URL
               </label>
               <input
                 type="url"
                 value={formData.image}
                 onChange={(e) => setFormData(prev => ({ ...prev, image: e.target.value }))}
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
                 placeholder="https://images.pexels.com/photos/..."
               />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <label className="block text-label-sm font-semibold text-white mb-2">
                   Author
                 </label>
                 <input
                   type="text"
                   value={formData.author}
                   onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <label className="block text-label-sm font-semibold text-white mb-2">
                   Published Date
                 </label>
                 <input
                   type="date"
                   value={formData.publishedAt}
                   onChange={(e) => setFormData(prev => ({ ...prev, publishedAt: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white focus:outline-none focus:border-purple-500/50 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-label-sm font-semibold text-white mb-2">
                 Tags (comma-separated)
               </label>
               <input
                 type="text"
                 value={formData.tags}
                 onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:outline-none focus:border-purple-500/50 transition-colors"
                 placeholder="React, Next.js, TypeScript"
               />
             </div>
@@ -197,9 +196,9 @@ export default function NewBlogPostPage() {
                 id="featured"
                 checked={formData.featured}
                 onChange={(e) => setFormData(prev => ({ ...prev, featured: e.target.checked }))}
-                className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-sky-500"
+                className="w-4 h-4 rounded border-[#2a2a5e] bg-[#1a1a3e] text-purple-500 focus:ring-purple-500 focus:ring-2"
               />
-              <label htmlFor="featured" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <label htmlFor="featured" className="text-body-sm font-semibold text-white">
                 Featured (show on homepage)
               </label>
             </div>
@@ -209,8 +208,8 @@ export default function NewBlogPostPage() {
                 <Save className="w-4 h-4 mr-2" />
                 {saving ? 'Creating...' : 'Create Post'}
               </Button>
-              <Button type="button" variant="outline" asChild>
-                <Link href="/admin/blog">Cancel</Link>
+              <Button type="button" variant="outline" onClick={() => router.push("/admin/blog")}>
+                Cancel
               </Button>
             </div>
           </form>

@@ -5,6 +5,9 @@ import Button from '@/components/ui/Button';
 import BlogPostCard from '@/components/blog/BlogPostCard';
 import { getFeaturedBlogPosts } from '@/lib/supabase/blog';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function BlogSection() {
   const posts = await getFeaturedBlogPosts();
 

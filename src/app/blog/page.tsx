@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Clock, Search, Tag, TrendingUp } from 'lucide-react';
@@ -21,7 +23,10 @@ export default function BlogPage() {
 
   const fetchPosts = async () => {
     try {
-      const response = await fetch('/api/blog');
+      const response = await fetch('/api/blog', {
+        cache: 'no-store',
+        next: { revalidate: 0 }
+      });
       const data = await response.json();
       if (response.ok) {
         setBlogPosts(data.posts || []);
@@ -59,10 +64,10 @@ export default function BlogPage() {
       {/* Hero Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-12 lg:mb-16">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white mb-4 lg:mb-6">
+          <h1 className="text-h1 text-white mb-4 lg:mb-6">
             <span className="gradient-text">Blog</span>
           </h1>
-          <p className="text-base sm:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl text-[#a0a0d0] leading-relaxed mb-6 lg:mb-8 max-w-4xl mx-auto">
+          <p className="text-body text-[#a0a0d0] mb-6 lg:mb-8 max-w-4xl mx-auto">
             Insights, tutorials, and thoughts on modern web development, 
             best practices, and the latest technologies.
           </p>
@@ -75,7 +80,7 @@ export default function BlogPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles..."
-              className="w-full pl-12 pr-4 py-3 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-sm sm:text-base text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors"
+              className="w-full pl-12 pr-4 py-3 rounded-lg border border-[#2a2a5e] bg-[#1a1a3e] text-body text-white placeholder-[#a0a0a0] focus:border-purple-500/50 focus:outline-none transition-colors"
             />
           </div>
 
@@ -87,8 +92,8 @@ export default function BlogPage() {
               { label: 'Featured', value: featuredPosts.length },
             ].map(({ label, value }) => (
               <div key={label} className="px-4 py-2 rounded-lg bg-[#1a1a3e] border border-[#2a2a5e]">
-                <div className="text-lg sm:text-xl font-bold gradient-text">{value}</div>
-                <div className="text-xs sm:text-sm text-[#a0a0d0]">{label}</div>
+                <div className="text-h4 font-bold gradient-text">{value}</div>
+                <div className="text-body-sm text-[#a0a0d0]">{label}</div>
               </div>
             ))}
           </div>
@@ -124,10 +129,10 @@ export default function BlogPage() {
                       <span>•</span>
                       <span>{formatDate(post.publishedAt)}</span>
                     </div>
-                    <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
+                    <h3 className="text-h4 font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
                       {post.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2 leading-relaxed">
+                    <p className="text-body-sm text-[#a0a0d0] mb-3 line-clamp-2">
                       {post.excerpt}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -158,12 +163,12 @@ export default function BlogPage() {
           <div className="mb-6 lg:mb-8">
             <div className="flex items-center gap-3 mb-4">
               <Tag className="w-4 h-4 text-[#a0a0d0]" />
-              <span className="text-sm font-medium text-white">Filter by Category:</span>
+              <span className="text-label-sm font-medium text-white">Filter by Category:</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setSelectedTag('all')}
-                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-label-sm font-medium transition-colors ${
                   selectedTag === 'all'
                     ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50'
                     : 'bg-[#1a1a3e] text-[#a0a0d0] border border-[#2a2a5e] hover:border-purple-500/30'
@@ -175,7 +180,7 @@ export default function BlogPage() {
                 <button
                   key={tag}
                   onClick={() => setSelectedTag(tag)}
-                  className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                  className={`px-4 py-2 rounded-lg text-label-sm font-medium transition-colors ${
                     selectedTag === tag
                       ? 'bg-purple-500/20 text-purple-400 border border-purple-500/50'
                       : 'bg-[#1a1a3e] text-[#a0a0d0] border border-[#2a2a5e] hover:border-purple-500/30'
@@ -217,10 +222,10 @@ export default function BlogPage() {
                       <span>•</span>
                       <span>{formatDate(post.publishedAt)}</span>
                     </div>
-                    <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
+                    <h3 className="text-h4 font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
                       {post.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2 leading-relaxed">
+                    <p className="text-body-sm text-[#a0a0d0] mb-3 line-clamp-2">
                       {post.excerpt}
                     </p>
                     <div className="flex flex-wrap gap-1.5">

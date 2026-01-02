@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
 import { calculateReadingTime, generateSlug } from "@/lib/utils";
+import { randomUUID } from "crypto";
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // GET - Fetch all blog posts
 export async function GET() {
@@ -16,7 +20,16 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ posts: data || [] });
+    return NextResponse.json(
+      { posts: data || [] },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch blog posts" },
@@ -71,6 +84,7 @@ export async function POST(request: NextRequest) {
       const { data, error } = await supabase
         .from("blog_posts")
         .insert({
+          id: randomUUID(),
           title,
           slug: finalSlug,
           excerpt,
@@ -97,6 +111,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase
       .from("blog_posts")
       .insert({
+        id: randomUUID(),
         title,
         slug,
         excerpt,

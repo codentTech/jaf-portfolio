@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // GET - Fetch project by slug
 export async function GET(
   request: NextRequest,
@@ -22,7 +25,16 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ project: data });
+    return NextResponse.json(
+      { project: data },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch project" },

@@ -21,9 +21,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
     
     const sizes = {
-      sm: 'px-4 py-2 text-xs sm:text-sm lg:text-base',
-      md: 'px-5 py-2.5 text-sm sm:text-base lg:text-lg xl:text-xl',
-      lg: 'px-6 py-3 text-base sm:text-lg lg:text-xl xl:text-2xl',
+      sm: 'px-4 py-2 text-label-sm',
+      md: 'px-5 py-2.5 text-label',
+      lg: 'px-6 py-3 text-body',
     };
 
     const buttonClassName = cn(baseStyles, variants[variant], sizes[size], className);

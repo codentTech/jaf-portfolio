@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Plus, Edit, Trash2, LogOut, Eye } from 'lucide-react';
@@ -26,26 +26,42 @@ export default function AdminServicesPage() {
   });
   const router = useRouter();
   const supabase = createClient();
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
     checkAuth();
     fetchServices();
   }, []);
 
-  const checkAuth = async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      router.push('/admin/login');
-      return;
-    }
-    setUser(user);
-  };
-
-  const fetchServices = async () => {
+  const checkAuth = useCallback(async () => {
     try {
-      const response = await fetch('/api/services');
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.push('/admin/login');
+        return;
+      }
+      setUser(user);
+    } catch (error) {
+      console.error('Auth error:', error);
+      router.push('/admin/login');
+    }
+  }, [router, supabase]);
+
+  const fetchServices = useCallback(async (cacheBust = false) => {
+    try {
+      const url = cacheBust 
+        ? `/api/services?t=${Date.now()}`
+        : '/api/services';
+      
+      const response = await fetch(url, {
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
       const data = await response.json();
       if (response.ok) {
         setServices(data.services || []);
@@ -58,23 +74,48 @@ export default function AdminServicesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleDeleteClick = (service: Service) => {
+  const handleDeleteClick = useCallback((service: Service) => {
+    if (!service || !service.id) {
+      console.error('Invalid service passed to handleDeleteClick:', service);
+      toast.error('Invalid service data');
+      return;
+    }
     setDeleteModal({ isOpen: true, service });
-  };
+  }, []);
 
-  const handleDeleteConfirm = async () => {
-    if (!deleteModal.service) return;
+  const handleDeleteConfirm = useCallback(async () => {
+    const serviceToDelete = deleteModal.service;
+    
+    if (!serviceToDelete || !serviceToDelete.id) {
+      console.error('No service selected for deletion');
+      toast.error('No service selected');
+      setDeleteModal({ isOpen: false, service: null });
+      return;
+    }
+
+    const serviceId = serviceToDelete.id;
+
+    // Close modal immediately to prevent double-closing
+    setDeleteModal({ isOpen: false, service: null });
 
     try {
-      const response = await fetch(`/api/services/${deleteModal.service.id}`, {
+      const response = await fetch(`/api/services/${serviceId}`, {
         method: 'DELETE',
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
       });
 
       if (response.ok) {
         toast.success('Service deleted successfully');
-        fetchServices();
+        // Optimistically remove from state immediately
+        setServices((prev) => prev.filter((s) => s.id !== serviceId));
+        // Wait a bit for DB to commit, then refetch with cache busting
+        setTimeout(() => {
+          fetchServices(true);
+        }, 300);
       } else {
         const data = await response.json();
         toast.error(data.error || 'Failed to delete service');
@@ -82,16 +123,14 @@ export default function AdminServicesPage() {
     } catch (error) {
       console.error('Error deleting service:', error);
       toast.error('Failed to delete service');
-    } finally {
-      setDeleteModal({ isOpen: false, service: null });
     }
-  };
+  }, [deleteModal.service, fetchServices]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     await supabase.auth.signOut();
     toast.success('Logged out successfully');
     router.push('/admin/login');
-  };
+  }, [supabase, router]);
 
   if (loading) {
     return (
@@ -108,10 +147,10 @@ export default function AdminServicesPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 gradient-text">
+              <h1 className="text-h2 font-bold mb-2 gradient-text">
                 Services Management
               </h1>
-              <p className="text-sm sm:text-base text-[#a0a0d0]">
+              <p className="text-body-sm text-[#a0a0d0]">
                 Manage your services
               </p>
             </div>
@@ -120,11 +159,9 @@ export default function AdminServicesPage() {
                 <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
-              <Button size="sm" asChild>
-                <Link href="/admin/services/new">
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Service
-                </Link>
+              <Button size="sm" onClick={() => router.push("/admin/services/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                New Service
               </Button>
             </div>
           </div>
@@ -135,14 +172,12 @@ export default function AdminServicesPage() {
           {/* Services List */}
           {services?.length === 0 ? (
             <Card className="p-8 sm:p-12 text-center">
-              <p className="text-sm sm:text-base text-[#a0a0d0] mb-6">
+              <p className="text-body text-[#a0a0d0] mb-6">
                 No services yet. Create your first service!
               </p>
-              <Button size="sm" asChild>
-                <Link href="/admin/services/new">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create First Service
-                </Link>
+              <Button size="sm" onClick={() => router.push("/admin/services/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create First Service
               </Button>
             </Card>
           ) : (
@@ -152,19 +187,19 @@ export default function AdminServicesPage() {
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white">
+                        <h3 className="text-h4 font-semibold text-white">
                           {service.title}
                         </h3>
                         {service.featured && (
-                          <span className="px-2 py-1 text-xs font-medium rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                          <span className="px-2 py-1 text-body-xs font-medium rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
                             Featured
                           </span>
                         )}
                       </div>
-                      <p className="text-xs sm:text-sm text-[#a0a0d0] mb-3 line-clamp-2">
+                      <p className="text-body-sm text-[#a0a0d0] mb-3 line-clamp-2">
                         {service.description}
                       </p>
-                      <div className="flex items-center gap-4 text-xs text-[#a0a0d0]">
+                      <div className="flex items-center gap-4 text-body-xs text-[#a0a0d0]">
                         <span>{formatDate(service.createdAt)}</span>
                         <span>•</span>
                         <span>{service.features?.length || 0} features</span>
@@ -176,10 +211,12 @@ export default function AdminServicesPage() {
                           <Eye className="w-4 h-4" />
                         </Link>
                       </Button>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/services/${service.id}/edit`}>
-                          <Edit className="w-4 h-4" />
-                        </Link>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => router.push(`/admin/services/${service.id}/edit`)}
+                      >
+                        <Edit className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="outline"

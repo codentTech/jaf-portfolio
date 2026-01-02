@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useEffect, useState } from 'react';
 import { Code, Zap, BarChart, ShoppingCart, TrendingUp, Database, Cloud, Smartphone, Globe, Shield } from 'lucide-react';
 import Section from '@/components/ui/Section';
@@ -30,7 +32,10 @@ export default function ServicesPage() {
 
   const fetchServices = async () => {
     try {
-      const response = await fetch('/api/services');
+      const response = await fetch('/api/services', {
+        cache: 'no-store',
+        next: { revalidate: 0 }
+      });
       const data = await response.json();
       if (response.ok) {
         setServices(data.services || []);
@@ -75,15 +80,15 @@ export default function ServicesPage() {
                     <div className="inline-flex p-2.5 lg:p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 mb-3 lg:mb-4">
                       <Icon className="w-5 h-5 lg:w-6 lg:h-6 text-purple-400" />
                     </div>
-                    <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-white mb-2 lg:mb-3 group-hover:text-purple-400 transition-colors">
+                    <h3 className="text-h4 font-semibold text-white mb-2 lg:mb-3 group-hover:text-purple-400 transition-colors">
                       {service.title}
                     </h3>
-                    <p className="text-xs sm:text-sm lg:text-base text-[#a0a0d0] leading-relaxed mb-3 lg:mb-4">
+                    <p className="text-body-sm text-[#a0a0d0] mb-3 lg:mb-4">
                       {service.description}
                     </p>
                     <ul className="space-y-1.5">
                       {service.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center gap-1.5 text-xs sm:text-sm text-[#a0a0d0]">
+                        <li key={idx} className="flex items-center gap-1.5 text-body-sm text-[#a0a0d0]">
                           <div className="w-1 h-1 rounded-full bg-purple-500" />
                           {feature}
                         </li>

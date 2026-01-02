@@ -69,21 +69,21 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs sm:text-sm font-medium text-purple-400">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-label-sm text-purple-400">
                 <Code className="w-4 h-4" />
                 <span>Full-Stack Developer</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-white">
+              <h1 className="text-h1 text-white">
                 <span className="gradient-text">Jaffer Ali</span>
               </h1>
-              <p className="text-sm sm:text-base lg:text-lg xl:text-xl 2xl:text-2xl text-[#a0a0d0] leading-relaxed">
+              <p className="text-body text-[#a0a0d0] mb-4">
                 I&apos;m a Full-Stack Developer with over{" "}
                 {stats.yearsExperience} years of experience building modern web
                 applications. I specialize in Next.js, React, and TypeScript,
                 creating scalable solutions that deliver exceptional user
                 experiences.
               </p>
-              <p className="text-sm sm:text-base lg:text-lg text-[#a0a0d0] leading-relaxed">
+              <p className="text-body text-[#a0a0d0] mb-4">
                 My approach combines clean code architecture with performance
                 optimization, ensuring that every project I work on is not only
                 beautiful but also fast and maintainable.
@@ -101,7 +101,7 @@ export default function AboutPage() {
                 ].map((tech) => (
                   <span
                     key={tech}
-                    className="px-3 py-1.5 rounded-md bg-[#1a1a3e] border border-[#2a2a5e] text-xs sm:text-sm text-[#a0a0d0] hover:text-purple-400 hover:border-purple-500/50 transition-colors"
+                    className="px-3 py-1.5 rounded-md bg-[#1a1a3e] border border-[#2a2a5e] text-body-sm text-[#a0a0d0] hover:text-purple-400 hover:border-purple-500/50 transition-colors"
                   >
                     {tech}
                   </span>
@@ -120,12 +120,10 @@ export default function AboutPage() {
               <div className="inline-flex p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 mb-3">
                 <Icon className="w-5 h-5 lg:w-6 lg:h-6 text-purple-400" />
               </div>
-              <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold gradient-text mb-1 lg:mb-2">
+              <div className="text-h3 font-bold gradient-text mb-1 lg:mb-2">
                 {value}
               </div>
-              <div className="text-xs sm:text-sm lg:text-base xl:text-lg text-[#a0a0d0]">
-                {label}
-              </div>
+              <div className="text-body-sm text-[#a0a0d0]">{label}</div>
             </Card>
           ))}
         </div>
@@ -227,16 +225,16 @@ export default function AboutPage() {
                       <GraduationCap className="w-5 h-5 text-purple-400" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-base sm:text-lg font-semibold text-white mb-1">
+                      <h3 className="text-h4 font-semibold text-white mb-1">
                         {edu.degree}
                       </h3>
-                      <p className="text-sm sm:text-base text-purple-400 font-medium mb-2">
+                      <p className="text-label text-purple-400 mb-2">
                         {edu.institution}
                       </p>
-                      <p className="text-xs sm:text-sm text-[#a0a0d0] mb-2">
+                      <p className="text-body-sm text-[#a0a0d0] mb-2">
                         {edu.period}
                       </p>
-                      <p className="text-xs sm:text-sm text-[#a0a0d0]">
+                      <p className="text-body-sm text-[#a0a0d0]">
                         {edu.description}
                       </p>
                     </div>
@@ -261,13 +259,13 @@ export default function AboutPage() {
                   <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 mb-3 inline-block">
                     <Award className="w-5 h-5 text-purple-400" />
                   </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-white mb-1">
+                  <h3 className="text-h4 font-semibold text-white mb-1">
                     {cert.name}
                   </h3>
-                  <p className="text-xs sm:text-sm text-purple-400 mb-1">
+                  <p className="text-body-sm text-purple-400 mb-1">
                     {cert.issuer}
                   </p>
-                  <p className="text-xs text-[#a0a0d0]">{cert.year}</p>
+                  <p className="text-body-xs text-[#a0a0d0]">{cert.year}</p>
                 </Card>
               ))}
             </div>
@@ -321,12 +319,10 @@ export default function AboutPage() {
                 <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20 mb-3 inline-block">
                   <Icon className="w-5 h-5 text-purple-400" />
                 </div>
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-2">
+                <h3 className="text-h4 font-semibold text-white mb-2">
                   {title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#a0a0d0] leading-relaxed">
-                  {description}
-                </p>
+                <p className="text-body-sm text-[#a0a0d0]">{description}</p>
               </Card>
             ))}
           </div>
